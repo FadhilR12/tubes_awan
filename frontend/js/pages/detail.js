@@ -1,11 +1,9 @@
 import { initPage } from "../page.js";
 import { api } from "../api.js";
-import { isLoggedIn, currentPath } from "../auth.js";
 import { esc, formatDate } from "../utils.js";
 import { Photo, ItemCard } from "../components/card.js";
-import { Button, setLoading } from "../components/button.js";
+import { Button } from "../components/button.js";
 import { icon } from "../components/icons.js";
-import { toast } from "../components/toast.js";
 
 initPage();
 
@@ -59,7 +57,7 @@ function render(item) {
             ${InfoItem("tag", "Kategori", esc(item.category))}
             ${InfoItem("building", "Disimpan di", "Kantor Lost &amp; Found, Pusat Informasi Kampus Lt. 1")}
           </dl>
-          <div id="claim">${ClaimBox(item)}</div>
+          ${PickupBox(item)}
         </div>
       </article>
     </div>
@@ -69,69 +67,21 @@ function render(item) {
         <div class="card-grid" id="related"></div>
       </div>
     </section>`;
-  wireClaim(item);
 }
 
 function InfoItem(ic, label, valueHtml) {
   return `<div class="info-item"><span class="ic">${icon(ic)}</span><div><dt>${label}</dt><dd>${valueHtml}</dd></div></div>`;
 }
 
-function ClaimBox(item) {
+function PickupBox(item) {
   if (item.status === "claimed") {
     return `<div class="alert alert-info">${icon("info")}<span>Barang ini sudah diambil pemiliknya.</span></div>`;
   }
-  if (!isLoggedIn()) {
-    return `
-      <div class="claim-box">
-        <h2>Ini barangmu?</h2>
-        <p>Masuk dulu untuk mengajukan klaim. Bawa KTM saat mengambil barang di kantor.</p>
-        ${Button({ label: "Masuk untuk klaim", size: "lg", block: true, href: `masuk.html?next=${encodeURIComponent(currentPath())}` })}
-      </div>`;
-  }
   return `
-    <form class="claim-box" id="claim-form" novalidate>
-      <h2>Ajukan klaim</h2>
-      <p>Sebutkan satu ciri yang tidak terlihat di foto. Petugas mencocokkannya sebelum barang diserahkan.</p>
-      <div class="field">
-        <label for="ciri">Ciri khusus barang</label>
-        <textarea id="ciri" name="ciri" required aria-describedby="ciri-error" placeholder="Contoh: ada stiker di bagian bawah"></textarea>
-        <p class="field-error" id="ciri-error"></p>
-      </div>
-      ${Button({ label: "Ajukan klaim", size: "lg", block: true, type: "submit" })}
-    </form>`;
-}
-
-function wireClaim(item) {
-  const form = document.getElementById("claim-form");
-  if (!form) return;
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const field = form.elements.ciri;
-    const error = document.getElementById("ciri-error");
-    const ciri = field.value.trim();
-    if (ciri.length < 5) {
-      field.setAttribute("aria-invalid", "true");
-      error.textContent = "Tulis ciri khusus barang, minimal 5 karakter.";
-      field.focus();
-      return;
-    }
-    field.removeAttribute("aria-invalid");
-    error.textContent = "";
-    const restore = setLoading(form.querySelector("button[type=submit]"), "Mengirim...");
-    try {
-      await api.items.claim(item.id, ciri);
-      document.getElementById("claim").innerHTML =
-        `<div class="alert alert-success" role="status">${icon("check")}<span>Klaim terkirim. Datang ke Pusat Informasi Kampus Lt. 1 dengan KTM, Senin - Jumat 08.00 - 16.00 WIB.</span></div>`;
-      toast("Klaim terkirim");
-    } catch (err) {
-      restore();
-      if (err.status === 401) {
-        location.href = `masuk.html?next=${encodeURIComponent(currentPath())}`;
-        return;
-      }
-      error.textContent = err.message;
-    }
-  });
+    <div class="claim-box">
+      <h2>Ini barangmu?</h2>
+      <p>Datang ke Pusat Informasi Kampus Lt. 1, Senin - Jumat 08.00 - 16.00 WIB. Bawa KTM dan sebutkan ciri khusus barang kepada petugas.</p>
+    </div>`;
 }
 
 async function loadRelated(currentId) {

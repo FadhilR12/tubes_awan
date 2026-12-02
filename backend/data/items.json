@@ -1,0 +1,134 @@
+[
+  {
+    "id": "TM-8821",
+    "name": "Tumbler Biru",
+    "category": "Aksesoris",
+    "location": "Perpustakaan Lt. 2",
+    "found_at": "2026-11-12",
+    "description": "Botol minum warna biru muda dengan gagang dan tutup putih. Ditemukan di meja baca dekat rak referensi.",
+    "status": "found",
+    "photo_url": "/uploads/items/tm-8821.webp",
+    "photo_credit": "Byoung82, CC0, Wikimedia Commons"
+  },
+  {
+    "id": "TM-8820",
+    "name": "Kartu Mahasiswa a.n. R***",
+    "category": "Dokumen",
+    "location": "Gedung Kuliah B301",
+    "found_at": "2026-11-12",
+    "description": "Kartu identitas pada lanyard biru. Nama disamarkan untuk privasi; pemilik wajib menunjukkan identitas lain saat mengambil.",
+    "status": "found",
+    "photo_url": "/uploads/items/tm-8820.webp",
+    "photo_credit": "Geolina163, CC BY-SA 4.0, Wikimedia Commons"
+  },
+  {
+    "id": "TM-8819",
+    "name": "Charger Laptop Hitam",
+    "category": "Elektronik",
+    "location": "Kantin Barat Lt. 1",
+    "found_at": "2026-11-11",
+    "description": "Adaptor charger laptop warna hitam dengan kabel daya. Tertinggal di colokan dekat meja pojok kantin.",
+    "status": "found",
+    "photo_url": "/uploads/items/tm-8819.webp",
+    "photo_credit": "Evan-Amos, domain publik, Wikimedia Commons"
+  },
+  {
+    "id": "TM-8818",
+    "name": "Kunci Motor Kepala Hitam",
+    "category": "Kunci",
+    "location": "Parkiran Motor Selatan",
+    "found_at": "2026-11-11",
+    "description": "Tiga anak kunci berkepala hitam tanpa gantungan. Ditemukan di dekat pos satpam parkiran selatan.",
+    "status": "found",
+    "photo_url": "/uploads/items/tm-8818.webp",
+    "photo_credit": "Schumi4ever, CC BY-SA 4.0, Wikimedia Commons"
+  },
+  {
+    "id": "TM-8817",
+    "name": "Earphone Wireless Putih",
+    "category": "Elektronik",
+    "location": "Lab Komputer Teknik",
+    "found_at": "2026-11-11",
+    "description": "Earphone TWS warna putih lengkap dengan case pengisi daya. Ditemukan di meja nomor 14.",
+    "status": "found",
+    "photo_url": "/uploads/items/tm-8817.webp",
+    "photo_credit": "MIKI Yoshihito, CC BY 2.0, Wikimedia Commons"
+  },
+  {
+    "id": "TM-8816",
+    "name": "Jaket Hoodie Hitam",
+    "category": "Pakaian",
+    "location": "Auditorium Graha 3",
+    "found_at": "2026-11-10",
+    "description": "Hoodie hitam dengan sablon di bagian depan dan lengan. Tertinggal di kursi baris kelima.",
+    "status": "found",
+    "photo_url": "/uploads/items/tm-8816.webp",
+    "photo_credit": "YoussefTahoun, CC0, Wikimedia Commons"
+  },
+  {
+    "id": "TM-8815",
+    "name": "Kacamata Frame Hitam",
+    "category": "Aksesoris",
+    "location": "Musholla Barat Kampus",
+    "found_at": "2026-11-10",
+    "description": "Kacamata minus dengan frame plastik hitam persegi. Ditemukan di rak sepatu.",
+    "status": "found",
+    "photo_url": "/uploads/items/tm-8815.webp",
+    "photo_credit": "عدنان حليم, CC BY-SA 4.0, Wikimedia Commons"
+  },
+  {
+    "id": "TM-8814",
+    "name": "Kalkulator Ilmiah Casio",
+    "category": "Elektronik",
+    "location": "Gedung MIPA Ruang 204",
+    "found_at": "2026-11-09",
+    "description": "Kalkulator ilmiah Casio dengan tombol krem dan oranye. Ditemukan di laci meja dosen.",
+    "status": "found",
+    "photo_url": "/uploads/items/tm-8814.webp",
+    "photo_credit": "R. Henrik Nilsson, CC BY 4.0, Wikimedia Commons"
+  },
+  {
+    "id": "TM-8813",
+    "name": "Payung Lipat Motif Biru",
+    "category": "Aksesoris",
+    "location": "Lobi Rektorat Sayap Kiri",
+    "found_at": "2026-11-09",
+    "description": "Payung lipat putih bermotif tetes air biru, dalam sarungnya. Ditemukan di rak payung lobi.",
+    "status": "found",
+    "photo_url": "/uploads/items/tm-8813.webp",
+    "photo_credit": "Kritzolina, CC BY-SA 4.0, Wikimedia Commons"
+  },
+  {
+    "id": "TM-8812",
+    "name": "Buku Catatan Spiral",
+    "category": "Dokumen",
+    "location": "Gazebo FISIP",
+    "found_at": "2026-11-08",
+    "description": "Dua buku catatan spiral, salah satunya berisi catatan mata kuliah.",
+    "status": "found",
+    "photo_url": "/uploads/items/tm-8812.webp",
+    "photo_credit": "Mk2010, CC BY-SA 3.0, Wikimedia Commons"
+  },
+  {
+    "id": "TM-8811",
+    "name": "Dompet Kulit Hitam",
+    "category": "Dompet",
+    "location": "Masjid Kampus",
+    "found_at": "2026-11-07",
+    "description": "Dompet lipat kulit hitam. Sudah diambil pemiliknya pada 8 Nov 2026.",
+    "status": "claimed",
+    "photo_url": "/uploads/items/tm-8811.webp",
+    "photo_credit": "Eugenepik, CC BY-SA 4.0, Wikimedia Commons"
+  },
+  {
+    "id": "TM-8810",
+    "name": "Laptop Abu-abu 14 inci",
+    "category": "Elektronik",
+    "location": "Ruang Sidang Teknik",
+    "found_at": "2026-11-06",
+    "description": "Laptop 14 inci warna abu-abu. Disimpan di brankas kantor Lost & Found.",
+    "status": "found",
+    "photo_url": "/uploads/items/tm-8810.webp",
+    "photo_credit": "KK IN HK, CC BY-SA 4.0, Wikimedia Commons"
+  }
+]

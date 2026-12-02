@@ -9,7 +9,7 @@ import { esc } from "../utils.js";
 const next = nextFromUrl();
 if (isLoggedIn()) location.replace(next);
 
-initPage({ showSearch: false });
+initPage({ showSearch: false, showLapor: false });
 
 const form = document.getElementById("form");
 const notice = document.getElementById("notice");
@@ -37,7 +37,7 @@ form.addEventListener("submit", async (e) => {
     location.href = `masuk.html?${params}`;
   } catch (err) {
     restore();
-    if (Object.keys(err.fields).length) showFieldErrors(form, err.fields);
+    if (err.status === 409) showFieldErrors(form, { email: err.message });
     else notice.innerHTML = `<div class="alert alert-error" role="alert">${icon("alert")}<span>${esc(err.message)}</span></div>`;
   }
 });

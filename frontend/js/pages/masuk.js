@@ -12,7 +12,7 @@ const next = nextFromUrl();
 const intent = params.get("intent");
 if (isLoggedIn()) location.replace(next);
 
-initPage({ showSearch: false });
+initPage({ showSearch: false, showLapor: false });
 
 const form = document.getElementById("form");
 const notice = document.getElementById("notice");
@@ -40,8 +40,8 @@ form.addEventListener("submit", async (e) => {
 
   const restore = setLoading(form.querySelector("button[type=submit]"), "Masuk...");
   try {
-    const { token, user } = await api.auth.login(email, password);
-    setSession(token, user);
+    const { user } = await api.auth.login(email, password);
+    setSession(user);
     setFlash(intent === "lapor" ? LAPOR_SOON : `Selamat datang, ${user.name.split(" ")[0]}!`);
     location.href = next; // kembali ke halaman sebelumnya
   } catch (err) {

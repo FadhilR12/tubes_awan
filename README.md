@@ -5,7 +5,7 @@ Aplikasi web untuk memantau barang hilang dan temuan di area kampus.
 | Bagian | Teknologi | Folder |
 |---|---|---|
 | Frontend | HTML, CSS, JavaScript (ES modules), tanpa build tool | [`frontend/`](frontend/) |
-| Backend | Go (`net/http`), SQLite, JWT | [`backend/`](backend/) |
+| Backend | Go (standard library saja), data di file JSON | [`backend/`](backend/) |
 | Komunikasi | HTTP REST, JSON (`fetch`) | |
 
 ## Menjalankan secara lokal
@@ -16,19 +16,11 @@ Yang dibutuhkan: Go 1.22 atau lebih baru, Python 3 (atau server statis apa pun) 
 
 ```bash
 cd backend
-go run ./cmd/server
+go run .
 ```
 
-Saat pertama jalan, server membuat `lostfound.db` dan mengisi 12 barang contoh.
-Konfigurasi lewat environment variable, lihat [`backend/.env.example`](backend/.env.example):
-
-| Variabel | Default | Keterangan |
-|---|---|---|
-| `PORT` | `8080` | Port HTTP |
-| `DB_PATH` | `lostfound.db` | File database SQLite |
-| `JWT_SECRET` | secret development | **Wajib diganti** di produksi |
-| `ALLOWED_ORIGINS` | `http://localhost:5500,http://127.0.0.1:5500` | Origin frontend yang diizinkan CORS |
-| `UPLOAD_DIR` | `uploads` | Folder foto yang disajikan di `/uploads/` |
+Data dibaca dari dan ditulis ke `backend/data/items.json` (12 barang contoh) dan `backend/data/users.json`
+(dibuat otomatis saat ada yang mendaftar). Opsional: `PORT` (default `8080`) dan `DATA_DIR` (default `data`).
 
 **2. Frontend** (http://localhost:5500)
 
@@ -38,74 +30,74 @@ python3 -m http.server 5500
 ```
 
 Atau pakai ekstensi Live Server di VS Code (port 5500). Frontend harus dibuka lewat HTTP, bukan `file://`,
-karena memakai ES modules.
-
-Alamat backend diatur di [`frontend/js/config.js`](frontend/js/config.js) (`DEFAULT_API_BASE`).
-Untuk mencoba backend lain tanpa mengubah kode, jalankan di console browser:
-`localStorage.setItem("lf_api_base", "https://alamat-backend")`.
+karena memakai ES modules. Alamat backend diatur di [`frontend/js/config.js`](frontend/js/config.js).
 
 **3. Tes backend**
 
 ```bash
 cd backend
-go vet ./... && go test ./...
+go test ./...
 ```
-
-## Halaman dan alur
-
-| Halaman | File | Alur |
-|---|---|---|
-| Beranda | `index.html` | Hero, grid kartu barang, tombol Muat Lebih Banyak Barang |
-| Hasil pencarian | `cari.html?q=` | Beranda → ketik di search bar → hasil (grid kartu) → detail barang |
-| Detail barang | `detail.html?id=` | Beranda → klik kartu → detail, lalu ajukan klaim (perlu masuk) |
-| Daftar / Masuk | `daftar.html`, `masuk.html` | Klik "Daftar" → form registrasi → Masuk → kembali ke halaman sebelumnya |
-
-"Lapor Barang" di navbar belum punya halaman: tombol itu meminta masuk, lalu menampilkan pesan "segera hadir".
 
 ## API
 
-Semua respons berupa JSON. Error selalu berbentuk `{"error": "pesan"}`; error validasi
-menambahkan `"fields": {"nama_field": "pesan"}`.
+Semua backend ada di satu file, [`backend/main.go`](backend/main.go). Frontend memanggilnya lewat HTTP
+(`fetch`) dengan data JSON. Error berbentuk `{"error": "pesan"}`.
 
-| Method | Path | Auth | Keterangan |
-|---|---|---|---|
-| GET | `/api/health` | - | Status server dan database |
-| GET | `/api/items?q=&category=&page=1&limit=10` | - | `{items, total, page, limit}`, terbaru dulu. `q` mencari di nama, lokasi, kategori, deskripsi dan ID |
-| GET | `/api/items/{id}` | - | Satu barang, `404` bila tidak ada |
-| POST | `/api/auth/register` | - | `{name, nim, email, password}` → `201 {user}`. `422` bila tidak valid, `409` bila email sudah terdaftar |
-| POST | `/api/auth/login` | - | `{email, password}` → `{token, user}`. `401` bila salah |
-| GET | `/api/auth/me` | Bearer | `{user}` |
-| POST | `/api/items/{id}/claims` | Bearer | `{ciri}` → `201 {claim}`. `409` bila barang sudah diklaim atau klaim sudah pernah diajukan |
-| GET | `/uploads/items/{file}` | - | Foto barang |
+| Method | Path | Keterangan |
+|---|---|---|
+| GET | `/api/items?q=&page=1&limit=10` | Daftar barang, terbaru dulu: `{items, total, page, limit}` |
+| GET | `/api/items/{id}` | Satu barang, `404` bila tidak ada |
+| POST | `/api/items` | Tambah barang; ID (`TM-xxxx`) dibuat otomatis |
+| PUT | `/api/items/{id}` | Ubah barang |
+| DELETE | `/api/items/{id}` | Hapus barang |
+| POST | `/api/register` | `{name, nim, email, password}` → `201 {user}`, `409` bila email sudah terdaftar |
+| POST | `/api/login` | `{email, password}` → `{user}`, `401` bila salah |
 
-Token JWT (HS256) berlaku 24 jam dan dikirim lewat header `Authorization: Bearer <token>`.
-Kata sandi disimpan sebagai hash bcrypt.
+Isi barang: `name`, `category`, `location`, `found_at` (YYYY-MM-DD), `description`, `status` (`found`/`claimed`),
+`photo_url`. `name`, `location` dan `found_at` wajib diisi.
+
+Login dibuat sederhana: tanpa token. Server hanya mengecek email dan kata sandi lalu mengembalikan data user,
+dan frontend menyimpannya di `localStorage`. Karena itu endpoint tambah/ubah/hapus barang tidak dikunci di
+server; cocok untuk tugas, tapi perlu ditambah autentikasi sebelum dipakai sungguhan. Kata sandi disimpan
+sebagai hash SHA-256, tidak sebagai teks asli.
 
 Contoh:
 
 ```bash
 curl "http://localhost:8080/api/items?q=biru"
-curl -X POST http://localhost:8080/api/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"email":"nama@student.kampus.ac.id","password":"rahasia123"}'
+curl -X POST http://localhost:8080/api/items \
+  -d '{"name":"Topi Merah","category":"Pakaian","location":"Lapangan","found_at":"2026-12-02"}'
+curl -X DELETE http://localhost:8080/api/items/TM-8822
 ```
+
+## Halaman frontend
+
+| Halaman | File | Alur |
+|---|---|---|
+| Beranda | `index.html` | Hero, grid kartu barang, tombol Muat Lebih Banyak Barang |
+| Hasil pencarian | `cari.html?q=` | Beranda → ketik di search bar → hasil (grid kartu) → detail barang |
+| Detail barang | `detail.html?id=` | Beranda → klik kartu → detail dan cara mengambil barang |
+| Daftar / Masuk | `daftar.html`, `masuk.html` | Klik "Daftar" → form registrasi → Masuk → kembali ke halaman sebelumnya |
+
+"Lapor Barang" di navbar belum punya halaman: tombol itu meminta masuk lalu menampilkan pesan "segera hadir".
+Fungsi untuk menambah, mengubah dan menghapus barang sudah tersedia di `api.items.create/update/remove`
+([`frontend/js/api.js`](frontend/js/api.js)).
 
 ## Struktur folder
 
 ```
 frontend/
   index.html cari.html detail.html masuk.html daftar.html
-  css/       tokens.css (warna, font, spacing 8px, radius) · components.css · pages.css
-  js/        config.js · api.js (klien HTTP) · auth.js (sesi JWT) · page.js · forms.js · utils.js
+  css/            tokens.css (warna, font, spacing 8px, radius) · components.css · pages.css
+  js/             config.js · api.js (klien HTTP) · auth.js (user yang login) · page.js · forms.js · utils.js
   js/components/  navbar, searchbar, button, card, footer, toast, itemlist
   js/pages/       satu skrip per halaman
 backend/
-  cmd/server/          main.go
-  internal/config/     environment variable
-  internal/db/         skema SQLite, seed, query
-  internal/handlers/   endpoint REST + tes
-  internal/middleware/ CORS, JWT, logging, recover
-  uploads/items/       foto barang (lihat uploads/CREDITS.md)
+  main.go         seluruh API: CRUD barang, daftar, login, baca/tulis JSON, CORS
+  main_test.go    tes
+  data/           items.json, users.json
+  uploads/items/  foto barang (lihat uploads/CREDITS.md)
 ```
 
 ## Desain
@@ -119,11 +111,10 @@ Button, Card, Search Bar, Nav Bar, Footer. Grid kartu 5 kolom di desktop, 4/3/2 
 - **Frontend → GitHub Pages.** Workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) men-deploy
   folder `frontend/` setiap ada push ke `main`. Aktifkan sekali di *Settings → Pages → Source: GitHub Actions*.
 - **Backend** tidak bisa berjalan di GitHub Pages (Pages hanya menyajikan file statis). Jalankan di server
-  lain (VM, Cloud Run, Render, Railway, dan sebagainya), lalu:
-  1. ubah `DEFAULT_API_BASE` di `frontend/js/config.js` ke alamat backend (harus `https://` karena Pages memakai HTTPS);
-  2. tambahkan `https://USERNAME.github.io` ke `ALLOWED_ORIGINS` di backend;
-  3. set `JWT_SECRET` yang acak.
-- Workflow [`.github/workflows/backend.yml`](.github/workflows/backend.yml) menjalankan `go vet` dan `go test` setiap ada perubahan di `backend/`.
+  lain (VM, Render, Railway, dan sebagainya), lalu ubah `DEFAULT_API_BASE` di `frontend/js/config.js`
+  ke alamat backend (harus `https://` karena Pages memakai HTTPS).
+- Workflow [`.github/workflows/backend.yml`](.github/workflows/backend.yml) menjalankan `go vet` dan `go test`
+  setiap ada perubahan di `backend/`.
 
 ## Foto
 

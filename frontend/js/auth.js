@@ -1,5 +1,5 @@
-// Session (JWT + user) in localStorage, and the safe "?next=" redirect used by Daftar/Masuk.
-const TOKEN_KEY = "lf_token";
+// Login sederhana: data user dari /api/login disimpan di localStorage (tanpa token),
+// plus redirect "?next=" yang aman untuk alur Daftar/Masuk.
 const USER_KEY = "lf_user";
 const FLASH_KEY = "lf_flash";
 
@@ -19,10 +19,6 @@ function write(key, value) {
   }
 }
 
-export function getToken() {
-  return read(TOKEN_KEY);
-}
-
 export function getUser() {
   try {
     return JSON.parse(read(USER_KEY) || "null");
@@ -32,16 +28,14 @@ export function getUser() {
 }
 
 export function isLoggedIn() {
-  return Boolean(getToken());
+  return Boolean(getUser());
 }
 
-export function setSession(token, user) {
-  write(TOKEN_KEY, token);
+export function setSession(user) {
   write(USER_KEY, JSON.stringify(user));
 }
 
 export function clearSession() {
-  write(TOKEN_KEY, null);
   write(USER_KEY, null);
 }
 

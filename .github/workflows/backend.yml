@@ -18,6 +18,6 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: backend/go.mod
-          cache-dependency-path: backend/go.sum
+          cache: false # tidak ada dependensi eksternal
       - run: go vet ./...
       - run: go test ./...

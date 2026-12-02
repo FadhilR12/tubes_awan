@@ -1,7 +1,6 @@
 # backend
-backend/*.db
-backend/*.db-shm
-backend/*.db-wal
+backend/data/users.json
+backend/data/*.tmp
 backend/server
 backend/bin/
 .env
