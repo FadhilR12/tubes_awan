@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Daftar - Campus Lost &amp; Found</title>
+  <meta name="description" content="Buat akun Campus Lost &amp; Found dengan email kampus.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <script type="module" src="js/pages/daftar.js"></script>
+</head>
+<body>
+  <div id="navbar"></div>
+
+  <main class="auth">
+    <div class="auth-card">
+      <h1>Buat akun</h1>
+      <p class="sub">Daftar dengan email kampus untuk mengklaim barang.</p>
+      <div id="notice"></div>
+
+      <form class="form" id="form" novalidate>
+        <div class="field">
+          <label for="name">Nama lengkap</label>
+          <input id="name" name="name" autocomplete="name" required aria-describedby="name-error">
+          <p class="field-error" id="name-error"></p>
+        </div>
+        <div class="field">
+          <label for="nim">NIM</label>
+          <input id="nim" name="nim" inputmode="numeric" autocomplete="off" required aria-describedby="nim-hint nim-error">
+          <p class="field-hint" id="nim-hint">8 sampai 15 digit angka</p>
+          <p class="field-error" id="nim-error"></p>
+        </div>
+        <div class="field">
+          <label for="email">Email kampus</label>
+          <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="email-error">
+          <p class="field-error" id="email-error"></p>
+        </div>
+        <div class="field">
+          <label for="password">Kata sandi</label>
+          <input id="password" name="password" type="password" autocomplete="new-password" required aria-describedby="password-hint password-error">
+          <p class="field-hint" id="password-hint">Minimal 8 karakter</p>
+          <p class="field-error" id="password-error"></p>
+        </div>
+        <button class="btn btn-primary btn-lg btn-block" type="submit">Daftar</button>
+      </form>
+
+      <p class="auth-foot">Sudah punya akun? <a id="to-login" href="masuk.html">Masuk</a></p>
+    </div>
+  </main>
+
+  <div id="footer"></div>
+</body>
+</html>

@@ -1,0 +1,17 @@
+# backend
+backend/*.db
+backend/*.db-shm
+backend/*.db-wal
+backend/server
+backend/bin/
+.env
+*.env.local
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+
+# design skill working files
+.taste-skill/
+shots/
