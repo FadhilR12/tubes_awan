@@ -25,25 +25,25 @@
       <form class="mt-8 grid gap-4" id="form" novalidate>
         <div class="grid gap-1.5">
           <label class="text-sm font-medium" for="name">Nama lengkap</label>
-          <input class="h-10 w-full rounded-lg border border-line-strong bg-white px-3 text-base transition focus:border-primary focus:outline-none focus:ring-[3px] focus:ring-primary-soft aria-[invalid=true]:border-danger" id="name" name="name" autocomplete="name" required aria-describedby="name-error">
           <p class="text-[13px] text-danger empty:hidden" id="name-error"></p>
+          <input class="h-10 w-full rounded-lg border border-line-strong bg-white px-3 text-base transition focus:border-primary focus:outline-none focus:ring-[3px] focus:ring-primary-soft aria-[invalid=true]:border-danger" id="name" name="name" autocomplete="name" required aria-describedby="name-error">
         </div>
         <div class="grid gap-1.5">
           <label class="text-sm font-medium" for="nim">NIM</label>
+          <p class="text-[13px] text-danger empty:hidden" id="nim-error"></p>
           <input class="h-10 w-full rounded-lg border border-line-strong bg-white px-3 text-base transition focus:border-primary focus:outline-none focus:ring-[3px] focus:ring-primary-soft aria-[invalid=true]:border-danger" id="nim" name="nim" inputmode="numeric" autocomplete="off" required aria-describedby="nim-hint nim-error">
           <p class="text-xs text-ink-muted" id="nim-hint">8 sampai 15 digit angka</p>
-          <p class="text-[13px] text-danger empty:hidden" id="nim-error"></p>
         </div>
         <div class="grid gap-1.5">
           <label class="text-sm font-medium" for="email">Email kampus</label>
-          <input class="h-10 w-full rounded-lg border border-line-strong bg-white px-3 text-base transition focus:border-primary focus:outline-none focus:ring-[3px] focus:ring-primary-soft aria-[invalid=true]:border-danger" id="email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="email-error">
           <p class="text-[13px] text-danger empty:hidden" id="email-error"></p>
+          <input class="h-10 w-full rounded-lg border border-line-strong bg-white px-3 text-base transition focus:border-primary focus:outline-none focus:ring-[3px] focus:ring-primary-soft aria-[invalid=true]:border-danger" id="email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="email-error">
         </div>
         <div class="grid gap-1.5">
           <label class="text-sm font-medium" for="password">Kata sandi</label>
+          <p class="text-[13px] text-danger empty:hidden" id="password-error"></p>
           <input class="h-10 w-full rounded-lg border border-line-strong bg-white px-3 text-base transition focus:border-primary focus:outline-none focus:ring-[3px] focus:ring-primary-soft aria-[invalid=true]:border-danger" id="password" name="password" type="password" autocomplete="new-password" required aria-describedby="password-hint password-error">
           <p class="text-xs text-ink-muted" id="password-hint">Minimal 8 karakter</p>
-          <p class="text-[13px] text-danger empty:hidden" id="password-error"></p>
         </div>
         <button class="inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-primary px-6 font-medium text-white transition hover:bg-primary-hover active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50" type="submit">Daftar</button>
       </form>
