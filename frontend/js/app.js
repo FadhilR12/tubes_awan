@@ -4,7 +4,7 @@
 /* ---------- Konfigurasi ---------- */
 // Alamat backend (Go REST API). Ganti saat backend sudah di-host, atau override dari console:
 //   localStorage.setItem("lf_api_base", "https://api.contoh.ac.id")
-const DEFAULT_API_BASE = "http://localhost:8080";
+const DEFAULT_API_BASE = "https://52-221-253-93.sslip.io";
 const API = (store("lf_api_base") || DEFAULT_API_BASE).replace(/\/+$/, "");
 const PAGE_SIZE = 10;
 const LAPOR_SOON = "Fitur lapor barang segera hadir.";
