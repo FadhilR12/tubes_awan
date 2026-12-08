@@ -1,0 +1,9 @@
+services:
+  api_server:
+    build:
+      context: ../../
+      dockerfile: ./deploy/build/api_server/Dockerfile
+    environment:
+      - PORT=8080
+    ports:
+      - "8080:8080" # the frontend calls http://localhost:8080 (DEFAULT_API_BASE in frontend/js/app.js)

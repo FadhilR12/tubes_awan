@@ -1,0 +1,43 @@
+name: rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit_sha_or_tag:
+        description: 'Commit SHA or tag to rollback to'
+        required: true
+        type: string
+
+concurrency: deploy-prod
+
+jobs:
+  deploy-service:
+    name: Deploy Service (Rollback)
+    runs-on: ubuntu-latest
+    steps:
+      # fails on an unknown commit or tag, so nothing reaches the server
+      - name: Checkout Specific Commit/Tag
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.commit_sha_or_tag }}
+
+      - name: Validate Commit/Tag
+        run: |
+          echo "Rolling back to: $(git rev-parse HEAD)"
+          echo "Commit message: $(git log -1 --pretty=format:'%s')"
+
+      - name: Run make deploy on server
+        uses: appleboy/ssh-action@v1.2.2
+        with:
+          host: ${{ secrets.EC2_SSH_HOST }}
+          username: ${{ secrets.EC2_SSH_USERNAME }}
+          key: ${{ secrets.EC2_SSH_PRIVATE_KEY }}
+          port: 22
+          script: |
+            set -e
+            source ~/.bash_profile
+            cd campus-lf
+            git fetch --tags origin
+            git checkout -f ${{ inputs.commit_sha_or_tag }}
+            git clean -fd
+            make deploy

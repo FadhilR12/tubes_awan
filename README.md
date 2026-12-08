@@ -10,7 +10,7 @@ Aplikasi web untuk memantau barang hilang dan temuan di area kampus.
 
 ## Menjalankan secara lokal
 
-Yang dibutuhkan: Go 1.22 atau lebih baru, Python 3 (atau server statis apa pun) dan browser.
+Yang dibutuhkan: Go 1.26 atau lebih baru (atau Docker), Python 3 (atau server statis apa pun) dan browser.
 
 **1. Backend** (http://localhost:8080)
 
@@ -21,6 +21,8 @@ go run .
 
 Data dibaca dari dan ditulis ke `backend/data/items.json` (12 barang contoh) dan `backend/data/users.json`
 (dibuat otomatis saat ada yang mendaftar). Opsional: `PORT` (default `8080`) dan `DATA_DIR` (default `data`).
+
+Atau dengan Docker, tanpa memasang Go: `make run` (data hilang saat container dihapus).
 
 **2. Frontend** (http://localhost:5500)
 
@@ -93,6 +95,12 @@ frontend/
   js/tailwind.config.js  design token Tailwind (warna, font, radius)
   js/app.js       konfigurasi, klien API, login, komponen (Button, Card, Search Bar, Nav Bar, Footer)
                   dan logika tiap halaman (dipilih dari <body data-page="...">)
+deploy/
+  build/api_server/  Dockerfile backend · build/README.md (cara deploy ke server)
+  local/          docker-compose.yml: backend di http://localhost:8080 (make run)
+  ec2/            docker-compose.yml + Caddyfile: backend + HTTPS di EC2 (make deploy)
+Makefile          run · deploy · stop · test
+.github/workflows/  deploy.yml (release → EC2) · rollback.yml · backend.yml (tes) · pages.yml
 backend/
   main.go         seluruh API: CRUD barang, daftar, login, baca/tulis JSON, CORS
   main_test.go    tes
@@ -108,15 +116,81 @@ warna `#2383E2`, `#F7F6F3`, `#FFFFFF`, `#37352F` (di Tailwind: `primary`, `surfa
 radius tombol dan input 8px (`rounded-lg`), kartu 12px (`rounded-xl`); komponen reusable Button, Card,
 Search Bar, Nav Bar, Footer. Grid kartu 5 kolom di desktop, 4/3/2 kolom di layar lebih kecil.
 
-## Hosting di GitHub
+## Deploy: backend di AWS EC2 (Docker), frontend di Vercel
 
-- **Frontend → GitHub Pages.** Workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) men-deploy
-  folder `frontend/` setiap ada push ke `main`. Aktifkan sekali di *Settings → Pages → Source: GitHub Actions*.
-- **Backend** tidak bisa berjalan di GitHub Pages (Pages hanya menyajikan file statis). Jalankan di server
-  lain (VM, Render, Railway, dan sebagainya), lalu ubah `DEFAULT_API_BASE` di `frontend/js/app.js`
-  ke alamat backend (harus `https://` karena Pages memakai HTTPS).
-- Workflow [`.github/workflows/backend.yml`](.github/workflows/backend.yml) menjalankan `go vet` dan `go test`
-  setiap ada perubahan di `backend/`.
+```
+Browser ──HTTPS──> Vercel (frontend/)                            https://nama-project.vercel.app
+   └─────HTTPS──> EC2 ─ Docker: caddy :443 ──> api_server :8080  https://<ip-publik>.sslip.io
+```
+
+Semua yang berhubungan dengan Docker ada di [`deploy/`](deploy/), dijalankan lewat [`Makefile`](Makefile):
+
+```sh
+make run      # backend lokal di http://localhost:8080 (deploy/local)
+make deploy   # backend + HTTPS di server (deploy/ec2), butuh CAMPUS_LF_DOMAIN
+make stop     # hentikan deployment
+make test     # tes backend
+```
+
+### Tetap di AWS Free plan
+
+Saat mendaftar AWS, pilih **Free plan** (bukan Paid plan). Di Free plan AWS tidak menagih kartu: semua pemakaian
+dipotong dari kredit gratis (USD 100, ditambah hingga USD 100 lagi dari aktivitas di console). Begitu kredit habis
+atau 6 bulan berlalu, akun ditutup kecuali kamu sendiri yang upgrade ke Paid plan. Agar kredit awet:
+
+| Pilihan | Gunakan | Hindari |
+|---|---|---|
+| Tipe instance | **t3.micro** atau **t4g.micro** (label *Free tier eligible*) | tipe yang lebih besar |
+| Penyimpanan | EBS **gp3 8–20 GB** (default 8 GB cukup) | volume besar atau snapshot yang tidak dipakai |
+| IP | IP publik otomatis bawaan instance | Elastic IP yang tidak terpasang (tetap ditagih) |
+| Lainnya | satu instance saja | Load Balancer, NAT Gateway, RDS |
+
+- Satu IP publik IPv4 dikenakan sekitar USD 0,005/jam (±USD 3,6/bulan) dan dipotong dari kredit.
+- Buat alarm di **Billing → Budgets** (gratis), misalnya batas USD 5, supaya ada email bila pemakaian naik.
+- Akun lama (dibuat sebelum 15 Juli 2025) memakai free tier 12 bulan dan **bisa ditagih ke kartu**, jadi alarm
+  budget wajib.
+- Setelah tugas dinilai, **terminate** instance (bukan hanya stop) agar EBS dan IP-nya ikut dihapus.
+
+### 1. Backend di AWS EC2
+
+1. **Buat instance** di AWS Console → EC2 → *Launch instance*: AMI **Ubuntu Server 24.04 LTS**, tipe **t3.micro**,
+   buat *key pair* (.pem) dan simpan. *Security group*: izinkan **SSH (22)**, **HTTP (80)** dan **HTTPS (443)**.
+   SSH harus terbuka untuk semua IP (`0.0.0.0/0`) supaya GitHub Actions bisa masuk; login tetap hanya dengan kunci .pem.
+2. **Siapkan server sekali** (Docker, make, git, swap, clone repo, `CAMPUS_LF_DOMAIN`), lalu jalankan
+   `make deploy`. Perintah lengkapnya di [`deploy/build/README.md`](deploy/build/README.md).
+3. **Cek:** buka `https://<ip-publik>.sslip.io/api/items` di browser; harus tampil JSON.
+4. **Deploy otomatis:** di GitHub repo → *Settings → Secrets and variables → Actions*, isi `EC2_SSH_HOST`
+   (IP publik), `EC2_SSH_USERNAME` (`ubuntu`) dan `EC2_SSH_PRIVATE_KEY` (isi file .pem). Setelah itu setiap
+   *release* baru men-deploy backend ([`deploy.yml`](.github/workflows/deploy.yml)), dan versi lama bisa dipulihkan
+   lewat *Actions → rollback* ([`rollback.yml`](.github/workflows/rollback.yml)).
+
+| Perintah (di EC2, folder `~/campus-lf`) | Fungsi |
+|---|---|
+| `docker compose -p campus_lf_prod -f deploy/ec2/docker-compose.yml ps` | Status container |
+| `docker compose -p campus_lf_prod -f deploy/ec2/docker-compose.yml logs -f api_server` | Log request backend |
+| `docker compose -p campus_lf_prod -f deploy/ec2/docker-compose.yml logs caddy` | Log Caddy (bila HTTPS gagal) |
+
+### 2. Frontend di Vercel
+
+1. Ubah alamat backend di baris atas [`frontend/js/app.js`](frontend/js/app.js), lalu commit dan push:
+   ```js
+   const DEFAULT_API_BASE = "https://13-250-1-2.sslip.io";
+   ```
+2. Di [vercel.com](https://vercel.com) → *Add New → Project* → import repo dari GitHub, lalu atur:
+   - **Root Directory:** `frontend`
+   - **Framework Preset:** `Other` (tanpa build command; Tailwind dimuat dari CDN)
+3. Klik **Deploy**. Setiap push ke `main` akan di-deploy ulang otomatis; riwayatnya ada di tab **Deployments**.
+   Paket **Hobby** Vercel gratis dan tidak butuh kartu.
+
+### Catatan
+
+- Alamat backend **harus `https://`**: halaman Vercel memakai HTTPS, dan browser memblokir request ke `http://`.
+- CORS backend sudah mengizinkan semua origin, jadi domain Vercel tidak perlu didaftarkan.
+- IP publik otomatis berubah bila instance di-stop lalu di-start. Bila itu terjadi, ganti `CAMPUS_LF_DOMAIN` di
+  `~/.bash_profile`, jalankan `make deploy`, perbarui secret `EC2_SSH_HOST` dan `DEFAULT_API_BASE`. Paling mudah:
+  biarkan instance menyala sampai tugas dinilai.
+- Workflow GitHub Pages ([`pages.yml`](.github/workflows/pages.yml)) masih ada sebagai alternatif hosting frontend;
+  hapus bila hanya memakai Vercel.
 
 ## Foto
 

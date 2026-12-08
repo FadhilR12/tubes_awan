@@ -1,0 +1,8 @@
+# the images copy only what they need from backend/
+.git
+frontend
+docs
+backend/server
+backend/bin
+backend/data/users.json
+backend/data/*.tmp

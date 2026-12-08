@@ -1,0 +1,32 @@
+services:
+  api_server:
+    build:
+      context: ../../
+      dockerfile: ./deploy/build/api_server/Dockerfile
+    restart: unless-stopped
+    environment:
+      - PORT=8080
+    volumes:
+      - api_data:/app/data # items.json and users.json, kept across deploys
+    # no published port: the public reaches it only through caddy
+
+  # HTTPS in front of the API, with a free Let's Encrypt certificate
+  caddy:
+    image: caddy:2.10-alpine
+    depends_on:
+      - api_server
+    restart: unless-stopped
+    environment:
+      - DOMAIN=${CAMPUS_LF_DOMAIN:?set CAMPUS_LF_DOMAIN, e.g. 13-250-1-2.sslip.io} # see deploy/build/README.md
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data # the certificates
+      - caddy_config:/config
+    ports:
+      - "80:80"
+      - "443:443"
+
+volumes:
+  api_data:
+  caddy_data:
+  caddy_config:

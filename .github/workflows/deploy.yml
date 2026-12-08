@@ -1,0 +1,28 @@
+name: deploy
+
+on:
+  release:
+    types: [published]
+
+concurrency: deploy-prod
+
+jobs:
+  deploy-service:
+    name: Deploy Service
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run make deploy on server
+        uses: appleboy/ssh-action@v1.2.2
+        with:
+          host: ${{ secrets.EC2_SSH_HOST }}
+          username: ${{ secrets.EC2_SSH_USERNAME }}
+          key: ${{ secrets.EC2_SSH_PRIVATE_KEY }}
+          port: 22
+          script: |
+            set -e
+            source ~/.bash_profile
+            cd campus-lf
+            git fetch --tags origin
+            git checkout -f ${{ github.sha }}
+            git clean -fd
+            make deploy
