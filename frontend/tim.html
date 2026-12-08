@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tim Pengembang - Campus Lost &amp; Found</title>
+  <meta name="description" content="Profil anggota tim yang membangun Campus Lost &amp; Found.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="js/tailwind.config.js"></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body data-page="tim" class="flex min-h-screen flex-col bg-white font-sans">
+  <div id="navbar"></div>
+
+  <main class="flex-1">
+    <div class="mx-auto w-full max-w-7xl px-4 md:px-12">
+      <nav class="flex flex-wrap items-center gap-2 py-6 text-sm text-ink-muted" aria-label="Breadcrumb">
+        <a class="no-underline hover:text-primary" href="index.html">Beranda</a>
+        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        <span class="font-medium text-ink" aria-current="page">Tim Pengembang</span>
+      </nav>
+      <h1 class="text-2xl md:text-[32px]">Tim Pengembang</h1>
+      <p class="mt-2 max-w-2xl text-ink-muted">Campus Lost &amp; Found dibangun oleh empat mahasiswa untuk Tugas Besar Cloud Computing.</p>
+    </div>
+
+    <section class="pb-20 pt-10" aria-label="Anggota tim">
+      <ul class="mx-auto grid w-full max-w-7xl grid-cols-2 gap-x-3 gap-y-6 px-4 md:gap-x-5 md:px-12 lg:grid-cols-4">
+        <li class="overflow-hidden rounded-xl border border-line bg-white">
+          <img class="aspect-square w-full bg-surface object-cover" src="assets/tim/fadhil.jpg" alt="Foto Fadhil Rahman Yuriana" width="512" height="512">
+          <div class="p-3 md:p-4">
+            <h2 class="text-sm leading-snug md:text-base">Fadhil Rahman Yuriana</h2>
+            <p class="mt-1 text-xs tabular-nums text-ink-muted md:text-sm">NIM 103012400345</p>
+          </div>
+        </li>
+        <li class="overflow-hidden rounded-xl border border-line bg-white">
+          <img class="aspect-square w-full bg-surface object-cover" src="assets/tim/yemima.jpg" alt="Foto Rachel Yemima Hutasoit" width="512" height="512">
+          <div class="p-3 md:p-4">
+            <h2 class="text-sm leading-snug md:text-base">Rachel Yemima Hutasoit</h2>
+            <p class="mt-1 text-xs tabular-nums text-ink-muted md:text-sm">NIM 103012400282</p>
+          </div>
+        </li>
+        <li class="overflow-hidden rounded-xl border border-line bg-white">
+          <img class="aspect-square w-full bg-surface object-cover" src="assets/tim/naila.jpg" alt="Foto Naila Zahwa" width="512" height="512">
+          <div class="p-3 md:p-4">
+            <h2 class="text-sm leading-snug md:text-base">Naila Zahwa</h2>
+            <p class="mt-1 text-xs tabular-nums text-ink-muted md:text-sm">NIM 103012400219</p>
+          </div>
+        </li>
+        <li class="overflow-hidden rounded-xl border border-line bg-white">
+          <img class="aspect-square w-full bg-surface object-cover" src="assets/tim/naufal.jpg" alt="Foto Muhammad Naufal Fadhillah" width="512" height="512">
+          <div class="p-3 md:p-4">
+            <h2 class="text-sm leading-snug md:text-base">Muhammad Naufal Fadhillah</h2>
+            <p class="mt-1 text-xs tabular-nums text-ink-muted md:text-sm">NIM 103012400301</p>
+          </div>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <div id="footer"></div>
+</body>
+</html>

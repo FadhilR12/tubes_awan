@@ -84,7 +84,7 @@ const currentPath = () => (location.pathname.split("/").pop() || "index.html") +
 /** Hanya izinkan kembali ke halaman sendiri, bukan situs lain atau halaman masuk/daftar. */
 function nextFromUrl() {
   const raw = params.get("next") || "";
-  return ["index.html", "cari.html", "detail.html"].includes(raw.split(/[?#]/)[0]) ? raw : "index.html";
+  return ["index.html", "cari.html", "detail.html", "tim.html"].includes(raw.split(/[?#]/)[0]) ? raw : "index.html";
 }
 
 /* ---------- Komponen ---------- */
@@ -149,14 +149,15 @@ function Navbar({ search = "", showSearch = true, showLapor = true } = {}) {
     ? ""
     : Button({ label: "Lapor Barang", variant: "ghost", icon: "plusCircle", cls: "hidden md:inline-flex",
         ...(user ? { attrs: 'data-action="lapor"' } : { href: `masuk.html?next=${next}&intent=lapor` }) });
+  const tim = Button({ label: "Tim", variant: "ghost", href: "tim.html", cls: "hidden lg:inline-flex" });
   const actions = user
-    ? `${lapor}
+    ? `${tim}${lapor}
        <span class="inline-flex items-center gap-2 px-2 text-sm font-medium">
          <span class="grid size-8 place-items-center rounded-full bg-primary-soft font-display text-[13px] font-semibold text-primary" aria-hidden="true">${esc((user.name || "?").trim().charAt(0).toUpperCase())}</span>
          <span class="hidden md:inline">${esc((user.name || "").split(" ")[0])}</span>
        </span>
        ${Button({ label: "Keluar", variant: "ghost", icon: "logout", attrs: 'data-action="logout"' })}`
-    : `${lapor}
+    : `${tim}${lapor}
        ${Button({ label: "Masuk", variant: "ghost", href: `masuk.html?next=${next}` })}
        ${Button({ label: "Daftar", href: `daftar.html?next=${next}` })}`;
   return `
@@ -181,7 +182,10 @@ const Footer = () => `
           <span>Kontak: <a class="text-primary no-underline hover:underline" href="mailto:lostandfound@kampus.ac.id">lostandfound@kampus.ac.id</a></span>
         </address>
       </div>
-      <small class="text-[13px] text-ink-muted">&copy; ${new Date().getFullYear()} Campus Lost &amp; Found. Hak cipta dilindungi.</small>
+      <div class="grid gap-1 text-[13px] text-ink-muted md:justify-items-end">
+        <a class="text-primary no-underline hover:underline" href="tim.html">Tim Pengembang</a>
+        <small class="text-[13px]">&copy; ${new Date().getFullYear()} Campus Lost &amp; Found. Hak cipta dilindungi.</small>
+      </div>
     </div>
   </footer>`;
 
@@ -344,6 +348,10 @@ function initForm(form) {
 
 /* ---------- Halaman ---------- */
 const pages = {
+  tim() {
+    initPage();
+  },
+
   home() {
     initPage();
     mountItemList($("#items"));

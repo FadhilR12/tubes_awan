@@ -82,6 +82,7 @@ curl -X DELETE http://localhost:8080/api/items/TM-8822
 | Hasil pencarian | `cari.html?q=` | Beranda → ketik di search bar → hasil (grid kartu) → detail barang |
 | Detail barang | `detail.html?id=` | Beranda → klik kartu → detail dan cara mengambil barang |
 | Daftar / Masuk | `daftar.html`, `masuk.html` | Klik "Daftar" → form registrasi → Masuk → kembali ke halaman sebelumnya |
+| Tim Pengembang | `tim.html` | Profil anggota tim (nama, NIM, foto); link "Tim" di navbar dan footer |
 
 "Lapor Barang" di navbar belum punya halaman: tombol itu meminta masuk lalu menampilkan pesan "segera hadir".
 Fungsi untuk menambah, mengubah dan menghapus barang sudah tersedia di `api.items.create/update/remove`
@@ -91,7 +92,8 @@ Fungsi untuk menambah, mengubah dan menghapus barang sudah tersedia di `api.item
 
 ```
 frontend/
-  index.html cari.html detail.html masuk.html daftar.html
+  index.html cari.html detail.html masuk.html daftar.html tim.html
+  assets/tim/     foto anggota tim
   js/tailwind.config.js  design token Tailwind (warna, font, radius)
   js/app.js       konfigurasi, klien API, login, komponen (Button, Card, Search Bar, Nav Bar, Footer)
                   dan logika tiap halaman (dipilih dari <body data-page="...">)
