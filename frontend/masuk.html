@@ -9,35 +9,34 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/tokens.css">
-  <link rel="stylesheet" href="css/components.css">
-  <link rel="stylesheet" href="css/pages.css">
-  <script type="module" src="js/pages/masuk.js"></script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="js/tailwind.config.js"></script>
+  <script type="module" src="js/app.js"></script>
 </head>
-<body>
+<body data-page="masuk" class="flex min-h-screen flex-col bg-white font-sans">
   <div id="navbar"></div>
 
-  <main class="auth">
-    <div class="auth-card">
-      <h1>Masuk</h1>
-      <p class="sub">Masuk dengan email kampus untuk melaporkan dan mengelola barang temuan.</p>
+  <main class="grid flex-1 place-items-center bg-surface px-4 py-8 md:px-12 md:py-16">
+    <div class="w-full max-w-[440px] rounded-xl border border-line bg-white p-6 shadow-card md:p-10">
+      <h1 class="text-2xl">Masuk</h1>
+      <p class="mt-2 text-sm text-ink-muted">Masuk dengan email kampus untuk melaporkan dan mengelola barang temuan.</p>
       <div id="notice"></div>
 
-      <form class="form" id="form" novalidate>
-        <div class="field">
-          <label for="email">Email kampus</label>
-          <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="email-error">
-          <p class="field-error" id="email-error"></p>
+      <form class="mt-8 grid gap-4" id="form" novalidate>
+        <div class="grid gap-1.5">
+          <label class="text-sm font-medium" for="email">Email kampus</label>
+          <input class="h-10 w-full rounded-lg border border-line-strong bg-white px-3 text-base transition focus:border-primary focus:outline-none focus:ring-[3px] focus:ring-primary-soft aria-[invalid=true]:border-danger" id="email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="email-error">
+          <p class="text-[13px] text-danger empty:hidden" id="email-error"></p>
         </div>
-        <div class="field">
-          <label for="password">Kata sandi</label>
-          <input id="password" name="password" type="password" autocomplete="current-password" required aria-describedby="password-error">
-          <p class="field-error" id="password-error"></p>
+        <div class="grid gap-1.5">
+          <label class="text-sm font-medium" for="password">Kata sandi</label>
+          <input class="h-10 w-full rounded-lg border border-line-strong bg-white px-3 text-base transition focus:border-primary focus:outline-none focus:ring-[3px] focus:ring-primary-soft aria-[invalid=true]:border-danger" id="password" name="password" type="password" autocomplete="current-password" required aria-describedby="password-error">
+          <p class="text-[13px] text-danger empty:hidden" id="password-error"></p>
         </div>
-        <button class="btn btn-primary btn-lg btn-block" type="submit">Masuk</button>
+        <button class="inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-primary px-6 font-medium text-white transition hover:bg-primary-hover active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50" type="submit">Masuk</button>
       </form>
 
-      <p class="auth-foot">Belum punya akun? <a id="to-register" href="daftar.html">Daftar</a></p>
+      <p class="mt-6 text-center text-sm text-ink-muted">Belum punya akun? <a id="to-register" class="font-medium text-primary no-underline hover:underline" href="daftar.html">Daftar</a></p>
     </div>
   </main>
 

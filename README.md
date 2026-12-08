@@ -4,7 +4,7 @@ Aplikasi web untuk memantau barang hilang dan temuan di area kampus.
 
 | Bagian | Teknologi | Folder |
 |---|---|---|
-| Frontend | HTML, CSS, JavaScript (ES modules), tanpa build tool | [`frontend/`](frontend/) |
+| Frontend | HTML + Tailwind CSS (Play CDN) + satu file JavaScript, tanpa build tool | [`frontend/`](frontend/) |
 | Backend | Go (standard library saja), data di file JSON | [`backend/`](backend/) |
 | Komunikasi | HTTP REST, JSON (`fetch`) | |
 
@@ -30,7 +30,8 @@ python3 -m http.server 5500
 ```
 
 Atau pakai ekstensi Live Server di VS Code (port 5500). Frontend harus dibuka lewat HTTP, bukan `file://`,
-karena memakai ES modules. Alamat backend diatur di [`frontend/js/config.js`](frontend/js/config.js).
+karena memakai ES modules. Alamat backend diatur di `DEFAULT_API_BASE` paling atas
+[`frontend/js/app.js`](frontend/js/app.js). Tailwind dimuat dari CDN, jadi browser perlu koneksi internet.
 
 **3. Tes backend**
 
@@ -82,17 +83,16 @@ curl -X DELETE http://localhost:8080/api/items/TM-8822
 
 "Lapor Barang" di navbar belum punya halaman: tombol itu meminta masuk lalu menampilkan pesan "segera hadir".
 Fungsi untuk menambah, mengubah dan menghapus barang sudah tersedia di `api.items.create/update/remove`
-([`frontend/js/api.js`](frontend/js/api.js)).
+([`frontend/js/app.js`](frontend/js/app.js)).
 
 ## Struktur folder
 
 ```
 frontend/
   index.html cari.html detail.html masuk.html daftar.html
-  css/            tokens.css (warna, font, spacing 8px, radius) · components.css · pages.css
-  js/             config.js · api.js (klien HTTP) · auth.js (user yang login) · page.js · forms.js · utils.js
-  js/components/  navbar, searchbar, button, card, footer, toast, itemlist
-  js/pages/       satu skrip per halaman
+  js/tailwind.config.js  design token Tailwind (warna, font, radius)
+  js/app.js       konfigurasi, klien API, login, komponen (Button, Card, Search Bar, Nav Bar, Footer)
+                  dan logika tiap halaman (dipilih dari <body data-page="...">)
 backend/
   main.go         seluruh API: CRUD barang, daftar, login, baca/tulis JSON, CORS
   main_test.go    tes
@@ -102,16 +102,18 @@ backend/
 
 ## Desain
 
-Mengikuti tabel ketentuan tugas: warna `#2383E2`, `#F7F6F3`, `#FFFFFF`, `#37352F`; font Inter (teks)
-dan Poppins (judul); spacing kelipatan 8px; radius tombol dan input 8px, kartu 12px; komponen reusable
-Button, Card, Search Bar, Nav Bar, Footer. Grid kartu 5 kolom di desktop, 4/3/2 kolom di layar lebih kecil.
+Seluruh tampilan memakai kelas utilitas Tailwind, tanpa file CSS sendiri. Mengikuti tabel ketentuan tugas:
+warna `#2383E2`, `#F7F6F3`, `#FFFFFF`, `#37352F` (di Tailwind: `primary`, `surface`, `white`, `ink`); font Inter
+(`font-sans`) dan Poppins (`font-display`, otomatis untuk h1-h3); spacing kelipatan 8px (skala Tailwind);
+radius tombol dan input 8px (`rounded-lg`), kartu 12px (`rounded-xl`); komponen reusable Button, Card,
+Search Bar, Nav Bar, Footer. Grid kartu 5 kolom di desktop, 4/3/2 kolom di layar lebih kecil.
 
 ## Hosting di GitHub
 
 - **Frontend → GitHub Pages.** Workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) men-deploy
   folder `frontend/` setiap ada push ke `main`. Aktifkan sekali di *Settings → Pages → Source: GitHub Actions*.
 - **Backend** tidak bisa berjalan di GitHub Pages (Pages hanya menyajikan file statis). Jalankan di server
-  lain (VM, Render, Railway, dan sebagainya), lalu ubah `DEFAULT_API_BASE` di `frontend/js/config.js`
+  lain (VM, Render, Railway, dan sebagainya), lalu ubah `DEFAULT_API_BASE` di `frontend/js/app.js`
   ke alamat backend (harus `https://` karena Pages memakai HTTPS).
 - Workflow [`.github/workflows/backend.yml`](.github/workflows/backend.yml) menjalankan `go vet` dan `go test`
   setiap ada perubahan di `backend/`.
