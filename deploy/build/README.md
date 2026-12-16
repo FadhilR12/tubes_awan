@@ -1,7 +1,7 @@
 # README.md
 
-Folder ini berisi file untuk membangun image Docker backend (`api_server`). Image yang sama dipakai di lokal
-(`deploy/local`) dan di produksi (`deploy/ec2`). Frontend tidak dibangun di sini: frontend di-deploy ke Vercel
+Folder ini berisi file untuk membangun image Docker backend (`api_server`). Image dipakai di
+produksi (`deploy/ec2`); di lokal backend berjalan tanpa Docker (`make dev`). Frontend tidak dibangun di sini: frontend di-deploy ke Vercel
 langsung dari folder `frontend/`.
 
 - `api_server` membangun backend Go menjadi image kecil tanpa shell yang berjalan sebagai user non-root.

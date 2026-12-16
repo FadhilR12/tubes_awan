@@ -4,43 +4,39 @@ Aplikasi web untuk memantau barang hilang dan temuan di area kampus.
 
 | Bagian | Teknologi | Folder |
 |---|---|---|
-| Frontend | HTML + Tailwind CSS (Play CDN) + satu file JavaScript, tanpa build tool | [`frontend/`](frontend/) |
+| Frontend | HTML + Tailwind CSS + satu file JavaScript, dibangun dengan Vite | [`frontend/`](frontend/) |
 | Backend | Go (standard library saja), data di file JSON | [`backend/`](backend/) |
 | Komunikasi | HTTP REST, JSON (`fetch`) | |
 
 ## Menjalankan secara lokal
 
-Yang dibutuhkan: Go 1.26 atau lebih baru (atau Docker), Python 3 (atau server statis apa pun) dan browser.
-
-**1. Backend** (http://localhost:8080)
+Yang dibutuhkan: Go 1.26.5 atau lebih baru, Node.js 22.12 atau lebih baru, `make`, dan browser.
 
 ```bash
-cd backend
-go run .
+make dev
 ```
+
+Satu perintah ini memasang dependency frontend, membuat file `.env` dari `.env.example` (bila belum ada), lalu
+menjalankan keduanya. Tekan `Ctrl+C` untuk menghentikan semuanya.
+
+- Frontend: http://localhost:5500
+- Backend: http://localhost:8080
 
 Data dibaca dari dan ditulis ke `backend/data/items.json` (12 barang contoh) dan `backend/data/users.json`
-(dibuat otomatis saat ada yang mendaftar). Opsional: `PORT` (default `8080`) dan `DATA_DIR` (default `data`).
+(dibuat otomatis saat ada yang mendaftar).
 
-Atau dengan Docker, tanpa memasang Go: `make run` (data hilang saat container dihapus).
+Docker tidak diperlukan. Tes backend: `make test`.
 
-**2. Frontend** (http://localhost:5500)
+## Penerapan Twelve-Factor App
 
-```bash
-cd frontend
-python3 -m http.server 5500
-```
+| Prinsip | Backend | Frontend |
+|---|---|---|
+| **I. Codebase** | Satu repo Git untuk semua deploy: lokal (`make dev`) dan EC2 (`make deploy`) | Repo yang sama: lokal (`make dev`) dan Vercel |
+| **II. Dependencies** | [`backend/go.mod`](backend/go.mod) mencatat versi Go; hanya memakai standard library, jadi tidak ada `go.sum` | [`frontend/package.json`](frontend/package.json) dengan versi pasti, dikunci di `package-lock.json`, dipasang dengan `npm ci` |
+| **III. Config** | `PORT` dan `DATA_DIR` dari environment variable | `VITE_API_BASE_URL` dari environment variable, dimasukkan saat build |
 
-Atau pakai ekstensi Live Server di VS Code (port 5500). Frontend harus dibuka lewat HTTP, bukan `file://`,
-karena memakai ES modules. Alamat backend diatur di `DEFAULT_API_BASE` paling atas
-[`frontend/js/app.js`](frontend/js/app.js). Tailwind dimuat dari CDN, jadi browser perlu koneksi internet.
-
-**3. Tes backend**
-
-```bash
-cd backend
-go test ./...
-```
+Nilai config lokal ada di `backend/.env` dan `frontend/.env`. Keduanya tidak masuk Git; contohnya ada di
+[`backend/.env.example`](backend/.env.example) dan [`frontend/.env.example`](frontend/.env.example).
 
 ## API
 
@@ -94,14 +90,17 @@ Fungsi untuk menambah, mengubah dan menghapus barang sudah tersedia di `api.item
 frontend/
   index.html cari.html detail.html masuk.html daftar.html tim.html
   assets/tim/     foto anggota tim
-  js/tailwind.config.js  design token Tailwind (warna, font, radius)
-  js/app.js       konfigurasi, klien API, login, komponen (Button, Card, Search Bar, Nav Bar, Footer)
+  package.json package-lock.json  dependency (Vite, Tailwind)
+  vite.config.js  konfigurasi build
+  tailwind.config.js  design token Tailwind (warna, font, radius)
+  .env.example    contoh environment variable
+  css/style.css   memuat Tailwind
+  js/app.js       klien API, login, komponen (Button, Card, Search Bar, Nav Bar, Footer)
                   dan logika tiap halaman (dipilih dari <body data-page="...">)
 deploy/
   build/api_server/  Dockerfile backend · build/README.md (cara deploy ke server)
-  local/          docker-compose.yml: backend di http://localhost:8080 (make run)
   ec2/            docker-compose.yml + Caddyfile: backend + HTTPS di EC2 (make deploy)
-Makefile          run · deploy · stop · test
+Makefile          dev · deploy · stop · test
 .github/workflows/  deploy.yml (release → EC2) · rollback.yml · backend.yml (tes) · pages.yml
 backend/
   main.go         seluruh API: CRUD barang, daftar, login, baca/tulis JSON, CORS
@@ -112,7 +111,7 @@ backend/
 
 ## Desain
 
-Seluruh tampilan memakai kelas utilitas Tailwind, tanpa file CSS sendiri. Mengikuti tabel ketentuan tugas:
+Seluruh tampilan memakai kelas utilitas Tailwind, tanpa CSS buatan sendiri. Mengikuti tabel ketentuan tugas:
 warna `#2383E2`, `#F7F6F3`, `#FFFFFF`, `#37352F` (di Tailwind: `primary`, `surface`, `white`, `ink`); font Inter
 (`font-sans`) dan Poppins (`font-display`, otomatis untuk h1-h3); spacing kelipatan 8px (skala Tailwind);
 radius tombol dan input 8px (`rounded-lg`), kartu 12px (`rounded-xl`); komponen reusable Button, Card,
@@ -125,13 +124,11 @@ Browser ──HTTPS──> Vercel (frontend/)                            https:/
    └─────HTTPS──> EC2 ─ Docker: caddy :443 ──> api_server :8080  https://<ip-publik>.sslip.io
 ```
 
-Semua yang berhubungan dengan Docker ada di [`deploy/`](deploy/), dijalankan lewat [`Makefile`](Makefile):
+Docker hanya dipakai di server. Semua filenya ada di [`deploy/`](deploy/), dijalankan lewat [`Makefile`](Makefile):
 
 ```sh
-make run      # backend lokal di http://localhost:8080 (deploy/local)
 make deploy   # backend + HTTPS di server (deploy/ec2), butuh CAMPUS_LF_DOMAIN
 make stop     # hentikan deployment
-make test     # tes backend
 ```
 
 ### Tetap di AWS Free plan
@@ -174,13 +171,12 @@ atau 6 bulan berlalu, akun ditutup kecuali kamu sendiri yang upgrade ke Paid pla
 
 ### 2. Frontend di Vercel
 
-1. Ubah alamat backend di baris atas [`frontend/js/app.js`](frontend/js/app.js), lalu commit dan push:
-   ```js
-   const DEFAULT_API_BASE = "https://13-250-1-2.sslip.io";
-   ```
-2. Di [vercel.com](https://vercel.com) → *Add New → Project* → import repo dari GitHub, lalu atur:
-   - **Root Directory:** `frontend`
-   - **Framework Preset:** `Other` (tanpa build command; Tailwind dimuat dari CDN)
+1. Di [vercel.com](https://vercel.com) → *Add New → Project* → import repo dari GitHub, lalu atur
+   **Root Directory:** `frontend`. Perintah build dan folder hasilnya sudah diatur di
+   [`frontend/vercel.json`](frontend/vercel.json).
+2. Di **Environment Variables**, tambahkan `VITE_API_BASE_URL` berisi alamat backend, misalnya
+   `https://13-250-1-2.sslip.io`. Tanpa ini build sengaja gagal. Nilainya dimasukkan saat build, jadi setelah
+   mengubahnya lakukan *Redeploy*.
 3. Klik **Deploy**. Setiap push ke `main` akan di-deploy ulang otomatis; riwayatnya ada di tab **Deployments**.
    Paket **Hobby** Vercel gratis dan tidak butuh kartu.
 
@@ -189,9 +185,10 @@ atau 6 bulan berlalu, akun ditutup kecuali kamu sendiri yang upgrade ke Paid pla
 - Alamat backend **harus `https://`**: halaman Vercel memakai HTTPS, dan browser memblokir request ke `http://`.
 - CORS backend sudah mengizinkan semua origin, jadi domain Vercel tidak perlu didaftarkan.
 - IP publik otomatis berubah bila instance di-stop lalu di-start. Bila itu terjadi, ganti `CAMPUS_LF_DOMAIN` di
-  `~/.bash_profile`, jalankan `make deploy`, perbarui secret `EC2_SSH_HOST` dan `DEFAULT_API_BASE`. Paling mudah:
+  `~/.bash_profile`, jalankan `make deploy`, perbarui secret `EC2_SSH_HOST` dan `VITE_API_BASE_URL` di Vercel (lalu *Redeploy*). Paling mudah:
   biarkan instance menyala sampai tugas dinilai.
-- Workflow GitHub Pages ([`pages.yml`](.github/workflows/pages.yml)) masih ada sebagai alternatif hosting frontend;
+- Workflow GitHub Pages ([`pages.yml`](.github/workflows/pages.yml)) masih ada sebagai alternatif hosting frontend
+  (butuh *repository variable* `VITE_API_BASE_URL`);
   hapus bila hanya memakai Vercel.
 
 ## Foto

@@ -2,10 +2,9 @@
 // Halaman dipilih dari <body data-page="...">.
 
 /* ---------- Konfigurasi ---------- */
-// Alamat backend (Go REST API). Ganti saat backend sudah di-host, atau override dari console:
-//   localStorage.setItem("lf_api_base", "https://api.contoh.ac.id")
-const DEFAULT_API_BASE = "https://52-221-253-93.sslip.io";
-const API = (store("lf_api_base") || DEFAULT_API_BASE).replace(/\/+$/, "");
+// Alamat backend (Go REST API) dari environment variable VITE_API_BASE_URL, dimasukkan Vite saat build.
+// Lokal: frontend/.env (contoh di .env.example). Produksi: environment variable di Vercel.
+const API = import.meta.env.VITE_API_BASE_URL.replace(/\/+$/, "");
 const PAGE_SIZE = 10;
 const LAPOR_SOON = "Fitur lapor barang segera hadir.";
 const WRAP = "mx-auto w-full max-w-7xl px-4 md:px-12";

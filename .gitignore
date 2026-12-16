@@ -6,6 +6,13 @@ backend/bin/
 .env
 *.env.local
 
+# frontend
+node_modules/
+frontend/dist/
+
+# file .zip untuk dikumpulkan
+/*.zip
+
 # OS / editor
 .DS_Store
 .vscode/
