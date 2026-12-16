@@ -1,6 +1,3 @@
-// Design tokens (tabel ketentuan tugas) untuk Tailwind (dipakai lewat vite.config.js).
-// Warna #2383E2 · #F7F6F3 · #FFFFFF · #37352F, font Inter (teks) & Poppins (judul),
-// spacing kelipatan 8px, radius tombol/input 8px (rounded-lg), kartu 12px (rounded-xl).
 export default {
   content: ["./*.html", "./js/**/*.js"],
   theme: {
